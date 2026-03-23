@@ -1,0 +1,134 @@
+PROMPT: BUILD ROLE-BASED ACCESS CONTROL (RBAC) WEB APP
+
+Bạn là một lập trình viên full-stack senior. Hãy xây dựng cho tôi một hệ thống web hoàn chỉnh sử dụng JavaScript (Node.js) và MySQL với mô hình Role-Based Access Control (RBAC).
+
+=====================
+YÊU CẦU CHUNG
+=====================
+- Backend: Node.js (Express)
+- Database: MySQL
+- Frontend: HTML, CSS (Bootstrap), JavaScript (có thể dùng React nếu cần)
+- Xác thực: JWT (JSON Web Token)
+- Kiến trúc: RESTful API
+
+=====================
+CHỨC NĂNG CHÍNH
+=====================
+
+1. Authentication
+- Đăng ký, đăng nhập
+- Mã hóa mật khẩu (bcrypt)
+- Trả về JWT khi đăng nhập thành công
+
+2. User Management
+- CRUD User
+- Mỗi user có thể thuộc nhiều role
+
+3. Role Management
+- CRUD Role
+- Ví dụ: Admin, Manager, User
+
+4. Permission (Function) Management
+- CRUD các chức năng (permission)
+- Ví dụ: CREATE_PRODUCT, VIEW_DASHBOARD, DELETE_USER
+
+5. Role-Permission Mapping
+- Gán nhiều permission cho 1 role
+- 1 permission có thể thuộc nhiều role
+
+6. User-Role Mapping
+- Gán nhiều role cho user
+
+7. RBAC Middleware
+- Middleware kiểm tra quyền truy cập
+- Kiểm tra JWT + role + permission
+- Chỉ cho phép truy cập API nếu user có permission tương ứng
+
+8. Dynamic UI theo Role
+- Sau khi login:
+    - Lấy danh sách role + permission
+    - Hiển thị menu và chức năng tương ứng
+- Nếu đổi user → UI cập nhật lại theo role
+
+=====================
+DATABASE DESIGN
+=====================
+
+Tables:
+- users(id, username, password)
+- roles(id, name)
+- permissions(id, name)
+- user_roles(user_id, role_id)
+- role_permissions(role_id, permission_id)
+
+=====================
+API REQUIREMENTS
+=====================
+
+Auth:
+- POST /api/auth/register
+- POST /api/auth/login
+
+Users:
+- GET /api/users
+- POST /api/users
+- PUT /api/users/:id
+- DELETE /api/users/:id
+
+Roles:
+- GET /api/roles
+- POST /api/roles
+- PUT /api/roles/:id
+- DELETE /api/roles/:id
+
+Permissions:
+- GET /api/permissions
+- POST /api/permissions
+- PUT /api/permissions/:id
+- DELETE /api/permissions/:id
+
+Mapping:
+- POST /api/roles/:id/permissions
+- POST /api/users/:id/roles
+
+=====================
+MIDDLEWARE
+=====================
+
+- verifyToken
+- checkRole
+- checkPermission
+
+Ví dụ:
+app.get('/admin', verifyToken, checkPermission('VIEW_ADMIN'), ...)
+
+=====================
+FRONTEND
+=====================
+
+- Login page
+- Admin dashboard:
+    - Quản lý User
+    - Quản lý Role
+    - Quản lý Permission
+- Menu hiển thị theo quyền
+- Ẩn/hiện button (Add/Edit/Delete) theo permission
+
+=====================
+EXTRA
+=====================
+
+- Seed dữ liệu mẫu
+- Viết README hướng dẫn chạy project
+- Cấu trúc folder rõ ràng:
+    /backend
+    /frontend
+
+=====================
+OUTPUT YÊU CẦU
+=====================
+
+- Full source code backend
+- Full source code frontend
+- SQL tạo database
+- Hướng dẫn chạy chi tiết
