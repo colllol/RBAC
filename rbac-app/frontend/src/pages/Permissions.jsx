@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { permissionsAPI, rolesAPI } from '../services/api';
 
 const Permissions = () => {
+  const navigate = useNavigate();
   const { hasPermission } = useAuth();
   const [permissions, setPermissions] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -75,7 +77,7 @@ const Permissions = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     try {
       const permissionData = {
         name: formData.name,
@@ -117,12 +119,6 @@ const Permissions = () => {
     return 'badge-secondary';
   };
 
-  const getRolesWithPermission = (permissionId) => {
-    // This would ideally come from the API response
-    // For now, we'll show a count based on role_count if available
-    return permissionId;
-  };
-
   if (loading) {
     return (
       <div className="loading-spinner">
@@ -134,10 +130,16 @@ const Permissions = () => {
   return (
     <>
       <div className="page-header">
-        <h3>
-          <i className="bi bi-key"></i>
-          Permission Management
-        </h3>
+        <div className="page-header-left">
+          <button className="btn-back" onClick={() => navigate('/dashboard')}>
+            <i className="bi bi-arrow-left"></i>
+            Back
+          </button>
+          <h3>
+            <i className="bi bi-key"></i>
+            Permission Management
+          </h3>
+        </div>
         {hasPermission('CREATE_PERMISSION') && (
           <button className="btn-add" onClick={() => openModal()}>
             <i className="bi bi-plus-lg"></i>
@@ -187,7 +189,7 @@ const Permissions = () => {
                       <td>
                         <div className="action-buttons">
                           {hasPermission('EDIT_PERMISSION') && (
-                            <button 
+                            <button
                               className="btn-edit btn-sm"
                               onClick={() => openModal(perm)}
                             >
@@ -195,7 +197,7 @@ const Permissions = () => {
                             </button>
                           )}
                           {hasPermission('DELETE_PERMISSION') && (
-                            <button 
+                            <button
                               className="btn-delete btn-sm"
                               onClick={() => handleDelete(perm.id)}
                             >
@@ -213,53 +215,53 @@ const Permissions = () => {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Centered Modal */}
       {showModal && (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  {editingPermission ? 'Edit Permission' : 'Add Permission'}
-                </h5>
-                <button type="button" className="btn-close" onClick={closeModal}></button>
-              </div>
-              <form onSubmit={handleSubmit}>
-                <div className="modal-body">
-                  <div className="mb-3">
-                    <label className="form-label">Name *</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="e.g., VIEW_USERS, CREATE_USER"
-                    />
-                    <small className="text-muted">Use uppercase with underscores (e.g., VIEW_USERS)</small>
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Description</label>
-                    <textarea
-                      className="form-control"
-                      name="description"
-                      value={formData.description}
-                      onChange={handleInputChange}
-                      rows="3"
-                    ></textarea>
-                  </div>
-                </div>
-                <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={closeModal}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="btn btn-primary">
-                    {editingPermission ? 'Update' : 'Create'}
-                  </button>
-                </div>
-              </form>
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h5>
+                <i className="bi bi-key me-2"></i>
+                {editingPermission ? 'Edit Permission' : 'Add Permission'}
+              </h5>
+              <button type="button" className="btn-close" onClick={closeModal}></button>
             </div>
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="mb-3">
+                  <label className="form-label">Name *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    required
+                    placeholder="e.g., VIEW_USERS, CREATE_USER"
+                  />
+                  <small className="text-muted">Use uppercase with underscores (e.g., VIEW_USERS)</small>
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Description</label>
+                  <textarea
+                    className="form-control"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                    rows="3"
+                    placeholder="Enter permission description"
+                  ></textarea>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                  <i className="bi bi-x-lg me-2"></i>Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  <i className="bi bi-check-lg me-2"></i>{editingPermission ? 'Update' : 'Create'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

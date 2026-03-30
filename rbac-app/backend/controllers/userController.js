@@ -188,7 +188,7 @@ const assignRoles = async (req, res) => {
     const userId = req.params.id;
     const { roleIds } = req.body;
 
-    if (!Array.isArray(roleIds) || roleIds.length === 0) {
+    if (!Array.isArray(roleIds)) {
       return res.status(400).json({ error: 'roleIds array is required.' });
     }
 
@@ -202,7 +202,7 @@ const assignRoles = async (req, res) => {
     // Remove existing roles
     await db.query('DELETE FROM user_roles WHERE user_id = ?', [userId]);
 
-    // Add new roles
+    // Add new roles only if roleIds is not empty
     if (roleIds.length > 0) {
       const insertValues = roleIds.map(() => '(?, ?)');
       const flatValues = roleIds.flatMap(roleId => [userId, roleId]);

@@ -6,6 +6,7 @@ import DashboardHome from './pages/DashboardHome'
 import Users from './pages/Users'
 import Roles from './pages/Roles'
 import Permissions from './pages/Permissions'
+import Products from './pages/Products'
 import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
@@ -34,6 +35,11 @@ function App() {
           <Route path="/permissions" element={
             <ProtectedRoute permission="VIEW_PERMISSIONS">
               <Permissions />
+            </ProtectedRoute>
+          } />
+          <Route path="/products" element={
+            <ProtectedRoute permission="VIEW_PRODUCTS">
+              <Products />
             </ProtectedRoute>
           } />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

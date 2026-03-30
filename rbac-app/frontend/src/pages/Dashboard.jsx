@@ -49,7 +49,8 @@ const Dashboard = () => {
     { path: '/dashboard', label: 'Dashboard', icon: 'bi-speedometer2', permission: null },
     { path: '/users', label: 'Users', icon: 'bi-people', permission: 'VIEW_USERS' },
     { path: '/roles', label: 'Roles', icon: 'bi-person-badge', permission: 'VIEW_ROLES' },
-    { path: '/permissions', label: 'Permissions', icon: 'bi-key', permission: 'VIEW_PERMISSIONS' }
+    { path: '/permissions', label: 'Permissions', icon: 'bi-key', permission: 'VIEW_PERMISSIONS' },
+    { path: '/products', label: 'Products', icon: 'bi-box-seam', permission: 'VIEW_PRODUCTS' }
   ].filter(item => !item.permission || hasPermission(item.permission));
 
   const isActive = (path) => location.pathname === path;

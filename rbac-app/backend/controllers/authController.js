@@ -69,49 +69,66 @@ const login = async (req, res) => {
   try {
     const { username, password } = req.body;
 
+    console.log('Login attempt:', { username, passwordLength: password?.length });
+
     // Validation
     if (!username || !password) {
-      return res.status(400).json({ 
-        error: 'Username and password are required.' 
+      return res.status(400).json({
+        error: 'Username and password are required.'
       });
     }
 
     // Find user by username
+    console.log('Querying database for user:', username);
     const [users] = await db.query(
       'SELECT id, username, password, email FROM users WHERE username = ?',
       [username]
     );
 
+    console.log('Query result:', users.length, 'users found');
+
     if (users.length === 0) {
-      return res.status(401).json({ 
-        error: 'Invalid username or password.' 
+      return res.status(401).json({
+        error: 'Invalid username or password.'
       });
     }
 
     const user = users[0];
 
     // Verify password
+    console.log('Verifying password...');
     const isPasswordValid = await bcrypt.compare(password, user.password);
+    console.log('Password valid:', isPasswordValid);
 
     if (!isPasswordValid) {
-      return res.status(401).json({ 
-        error: 'Invalid username or password.' 
+      console.log('Password verification failed');
+      return res.status(401).json({
+        error: 'Invalid username or password.'
       });
     }
 
+    console.log('Password verified for user:', user.username);
+
     // Get user roles and permissions
+    console.log('Fetching user roles for user ID:', user.id);
     const roles = await getUserRoles(user.id);
+    console.log('User roles fetched:', roles);
+    
+    console.log('Fetching user permissions for user ID:', user.id);
     const permissions = await getUserPermissions(user.id);
+    console.log('User permissions fetched:', permissions);
 
     // Generate JWT token
     const token = jwt.sign(
-      { 
-        id: user.id, 
-        username: user.username 
+      {
+        id: user.id,
+        username: user.username
       },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRE || '1h' }
     );
+
+    console.log('Login successful, sending response...');
 
     res.json({
       message: 'Login successful.',
@@ -126,8 +143,8 @@ const login = async (req, res) => {
     });
   } catch (error) {
     console.error('Login error:', error);
-    res.status(500).json({ 
-      error: 'Error logging in.' 
+    res.status(500).json({
+      error: 'Error logging in: ' + error.message
     });
   }
 };

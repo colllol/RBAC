@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { rolesAPI, permissionsAPI } from '../services/api';
 
 const Roles = () => {
+  const navigate = useNavigate();
   const { hasPermission } = useAuth();
   const [roles, setRoles] = useState([]);
   const [permissions, setPermissions] = useState([]);
@@ -88,7 +90,7 @@ const Roles = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     try {
       const roleData = {
         name: formData.name,
@@ -139,10 +141,16 @@ const Roles = () => {
   return (
     <>
       <div className="page-header">
-        <h3>
-          <i className="bi bi-person-badge"></i>
-          Role Management
-        </h3>
+        <div className="page-header-left">
+          <button className="btn-back" onClick={() => navigate('/dashboard')}>
+            <i className="bi bi-arrow-left"></i>
+            Back
+          </button>
+          <h3>
+            <i className="bi bi-person-badge"></i>
+            Role Management
+          </h3>
+        </div>
         {hasPermission('CREATE_ROLE') && (
           <button className="btn-add" onClick={() => openModal()}>
             <i className="bi bi-plus-lg"></i>
@@ -207,7 +215,7 @@ const Roles = () => {
                       <td>
                         <div className="action-buttons">
                           {hasPermission('EDIT_ROLE') && (
-                            <button 
+                            <button
                               className="btn-edit btn-sm"
                               onClick={() => openModal(role)}
                             >
@@ -215,7 +223,7 @@ const Roles = () => {
                             </button>
                           )}
                           {hasPermission('DELETE_ROLE') && (
-                            <button 
+                            <button
                               className="btn-delete btn-sm"
                               onClick={() => handleDelete(role.id)}
                             >
@@ -233,69 +241,71 @@ const Roles = () => {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Centered Modal */}
       {showModal && (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  {editingRole ? 'Edit Role' : 'Add Role'}
-                </h5>
-                <button type="button" className="btn-close" onClick={closeModal}></button>
-              </div>
-              <form onSubmit={handleSubmit}>
-                <div className="modal-body">
-                  <div className="mb-3">
-                    <label className="form-label">Name *</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Description</label>
-                    <textarea
-                      className="form-control"
-                      name="description"
-                      value={formData.description}
-                      onChange={handleInputChange}
-                      rows="3"
-                    ></textarea>
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Permissions</label>
-                    <div className="permissions-grid">
-                      {permissions.map((perm) => (
-                        <div key={perm.id} className="form-check">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={formData.permissionIds.includes(perm.id)}
-                            onChange={() => handlePermissionChange(perm.id)}
-                          />
-                          <label className="form-check-label">
-                            {perm.name}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={closeModal}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="btn btn-primary">
-                    {editingRole ? 'Update' : 'Create'}
-                  </button>
-                </div>
-              </form>
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h5>
+                <i className="bi bi-person-badge me-2"></i>
+                {editingRole ? 'Edit Role' : 'Add Role'}
+              </h5>
+              <button type="button" className="btn-close" onClick={closeModal}></button>
             </div>
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="mb-3">
+                  <label className="form-label">Name *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    required
+                    placeholder="Enter role name"
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Description</label>
+                  <textarea
+                    className="form-control"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                    rows="3"
+                    placeholder="Enter role description"
+                  ></textarea>
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Permissions</label>
+                  <div className="permissions-grid">
+                    {permissions.map((perm) => (
+                      <div key={perm.id} className="form-check">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          id={`permission-${perm.id}`}
+                          checked={formData.permissionIds.includes(perm.id)}
+                          onChange={() => handlePermissionChange(perm.id)}
+                        />
+                        <label className="form-check-label" htmlFor={`permission-${perm.id}`}>
+                          {perm.name}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                  <i className="bi bi-x-lg me-2"></i>Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  <i className="bi bi-check-lg me-2"></i>{editingRole ? 'Update' : 'Create'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

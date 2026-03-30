@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usersAPI, rolesAPI } from '../services/api';
 
 const Users = () => {
+  const navigate = useNavigate();
   const { hasPermission } = useAuth();
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -57,7 +59,7 @@ const Users = () => {
         email: user.email || '',
         roleIds: []
       });
-      
+
       // Fetch user details to get role IDs
       try {
         const response = await usersAPI.getById(user.id);
@@ -103,22 +105,20 @@ const Users = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     try {
       const userData = {
         username: formData.username,
         email: formData.email
       };
-      
+
       if (formData.password || !editingUser) {
         userData.password = formData.password;
       }
 
       if (editingUser) {
         await usersAPI.update(editingUser.id, userData);
-        if (formData.roleIds.length > 0) {
-          await usersAPI.assignRoles(editingUser.id, formData.roleIds);
-        }
+        await usersAPI.assignRoles(editingUser.id, formData.roleIds);
         showAlert('User updated successfully', 'success');
       } else {
         const result = await usersAPI.create(userData);
@@ -158,10 +158,16 @@ const Users = () => {
   return (
     <>
       <div className="page-header">
-        <h3>
-          <i className="bi bi-people"></i>
-          User Management
-        </h3>
+        <div className="page-header-left">
+          <button className="btn-back" onClick={() => navigate('/dashboard')}>
+            <i className="bi bi-arrow-left"></i>
+            Back
+          </button>
+          <h3>
+            <i className="bi bi-people"></i>
+            User Management
+          </h3>
+        </div>
         {hasPermission('CREATE_USER') && (
           <button className="btn-add" onClick={() => openModal()}>
             <i className="bi bi-plus-lg"></i>
@@ -219,7 +225,7 @@ const Users = () => {
                       <td>
                         <div className="action-buttons">
                           {hasPermission('EDIT_USER') && (
-                            <button 
+                            <button
                               className="btn-edit btn-sm"
                               onClick={() => openModal(user)}
                             >
@@ -227,7 +233,7 @@ const Users = () => {
                             </button>
                           )}
                           {hasPermission('DELETE_USER') && (
-                            <button 
+                            <button
                               className="btn-delete btn-sm"
                               onClick={() => handleDelete(user.id)}
                             >
@@ -245,80 +251,83 @@ const Users = () => {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Centered Modal */}
       {showModal && (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  {editingUser ? 'Edit User' : 'Add User'}
-                </h5>
-                <button type="button" className="btn-close" onClick={closeModal}></button>
-              </div>
-              <form onSubmit={handleSubmit}>
-                <div className="modal-body">
-                  <div className="mb-3">
-                    <label className="form-label">Username *</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="username"
-                      value={formData.username}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Password {editingUser ? '(leave blank to keep current)' : '*'}</label>
-                    <input
-                      type="password"
-                      className="form-control"
-                      name="password"
-                      value={formData.password}
-                      onChange={handleInputChange}
-                      required={!editingUser}
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Email</label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Roles</label>
-                    <div className="permissions-grid">
-                      {roles.map((role) => (
-                        <div key={role.id} className="form-check">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={formData.roleIds.includes(role.id)}
-                            onChange={() => handleRoleChange(role.id)}
-                          />
-                          <label className="form-check-label">
-                            {role.name}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={closeModal}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="btn btn-primary">
-                    {editingUser ? 'Update' : 'Create'}
-                  </button>
-                </div>
-              </form>
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h5>
+                <i className="bi bi-people me-2"></i>
+                {editingUser ? 'Edit User' : 'Add User'}
+              </h5>
+              <button type="button" className="btn-close" onClick={closeModal}></button>
             </div>
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                <div className="mb-3">
+                  <label className="form-label">Username *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    name="username"
+                    value={formData.username}
+                    onChange={handleInputChange}
+                    required
+                    placeholder="Enter username"
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Email</label>
+                  <input
+                    type="email"
+                    className="form-control"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    placeholder="Enter email"
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Password {editingUser ? '(leave blank to keep current)' : '*'}</label>
+                  <input
+                    type="password"
+                    className="form-control"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    required={!editingUser}
+                    placeholder={editingUser ? 'Leave blank to keep current password' : 'Enter password'}
+                  />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Roles</label>
+                  <div className="permissions-grid">
+                    {roles.map((role) => (
+                      <div key={role.id} className="form-check">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          id={`role-${role.id}`}
+                          checked={formData.roleIds.includes(role.id)}
+                          onChange={() => handleRoleChange(role.id)}
+                        />
+                        <label className="form-check-label" htmlFor={`role-${role.id}`}>
+                          {role.name}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                  <i className="bi bi-x-lg me-2"></i>Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  <i className="bi bi-check-lg me-2"></i>{editingUser ? 'Update' : 'Create'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
